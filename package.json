@@ -1,0 +1,71 @@
+{
+  "name": "jmcomic-sequential-downloader",
+  "productName": "JMComic 番号下载器",
+  "version": "1.0.0",
+  "description": "基于 Electron 与 JMComic-Crawler-Python 的番号顺序下载器",
+  "main": "electron/main.js",
+  "private": true,
+  "author": "JMComic Downloader",
+  "license": "MIT",
+  "scripts": {
+    "start": "node scripts/start.cjs",
+    "start:raw": "electron .",
+    "start:compat": "electron . --no-sandbox",
+    "test": "node --test tests/parser.test.js tests/worker.test.js",
+    "test:e2e": "node tests/e2e.mjs",
+    "setup:python": "python -m pip install --target vendor -r requirements.txt",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder --win zip"
+  },
+  "devDependencies": {
+    "electron": "44.13.3",
+    "electron-builder": "26.18.0",
+    "playwright-core": "1.66.1"
+  },
+  "build": {
+    "appId": "local.jmcomic.sequential.downloader",
+    "productName": "JMComic 番号下载器",
+    "copyright": "For personal use only",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "electron/**/*",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "worker",
+        "to": "worker"
+      },
+      {
+        "from": "vendor",
+        "to": "vendor"
+      },
+      {
+        "from": "assets/icon.png",
+        "to": "assets/icon.png"
+      }
+    ],
+    "extraFiles": [
+      {
+        "from": "launcher/一键启动.cmd",
+        "to": "一键启动.cmd"
+      }
+    ],
+    "win": {
+      "artifactName": "JMComic-Downloader-${version}-win-x64.${ext}",
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico"
+    }
+  }
+}

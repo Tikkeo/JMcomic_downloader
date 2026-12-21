@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JMComic 番号下载器</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true">
+    <div class="glow glow-a"></div>
+    <div class="glow glow-b"></div>
+    <div class="glow glow-c"></div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true"><img src="logo.png" alt=""></div>
+        <div class="brand-text">
+          <h1>番号下载器</h1>
+          <p>按输入的番号顺序，一本一本稳稳下载</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button id="envPill" class="env-pill is-checking" type="button" title="点击重新检查运行环境">
+          <span class="env-dot" aria-hidden="true"></span>
+          <span id="envText" class="env-text">正在检查运行环境…</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel input-panel" aria-label="番号与下载设置">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">01 / 输入</span>
+            <h2>番号列表</h2>
+          </div>
+          <span id="inputStat" class="pill-soft">0 个番号</span>
+        </div>
+
+        <label class="sr-only" for="idInput">番号列表</label>
+        <textarea id="idInput" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="每行一个番号，例如：&#10;422866&#10;JM350234&#10;p456&#10;https://.../album/123456/"></textarea>
+        <p id="inputHint" class="hint">每行一个番号，支持 JM 前缀、p+章节号与链接；重复项会自动跳过。</p>
+
+        <div class="form-block">
+          <label class="field-label" for="outputDir">保存到</label>
+          <div class="path-row">
+            <input id="outputDir" type="text" readonly tabindex="-1" aria-label="保存目录">
+            <button id="chooseDirBtn" class="soft-btn" type="button">选择…</button>
+          </div>
+          <div class="path-links">
+            <button id="openDirBtn" class="link-btn" type="button">打开保存文件夹</button>
+          </div>
+        </div>
+
+        <div class="option-row">
+          <label class="field-label" for="formatSelect">图片格式</label>
+          <select id="formatSelect" class="select">
+            <option value="original">保留原格式</option>
+            <option value="jpg">转为 JPG</option>
+            <option value="png">转为 PNG</option>
+            <option value="webp">转为 WebP</option>
+          </select>
+        </div>
+
+        <details id="advancedBox" class="advanced">
+          <summary>
+            <span class="summary-title">更多设置</span>
+            <span id="advancedSummary" class="advanced-summary">章节顺序 · 图片并发 12 · 重试 5 次</span>
+          </summary>
+          <div class="advanced-grid">
+            <label class="mini-field">章节并发
+              <select id="photoThreadsSelect" class="select select-sm">
+                <option value="1">1（按序）</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+              </select>
+            </label>
+            <label class="mini-field">图片并发
+              <select id="imageThreadsSelect" class="select select-sm">
+                <option value="4">4</option>
+                <option value="8">8</option>
+                <option value="12">12</option>
+                <option value="16">16</option>
+                <option value="24">24</option>
+              </select>
+            </label>
+            <label class="mini-field">失败重试
+              <select id="retriesSelect" class="select select-sm">
+                <option value="0">不重试</option>
+                <option value="2">2 次</option>
+                <option value="5">5 次</option>
+                <option value="8">8 次</option>
+              </select>
+            </label>
+            <label class="mini-field span-all">网络代理（可选）
+              <input id="proxyInput" class="text-input" type="text" spellcheck="false" autocomplete="off" placeholder="例如 http://127.0.0.1:7890">
+            </label>
+          </div>
+          <p class="hint small">番号之间始终逐本按序下载；章节并发为 1 时，章节也按顺序保存。代理留空则跟随系统设置。</p>
+        </details>
+
+        <div class="action-row">
+          <button id="startBtn" class="primary-btn" type="button">
+            <span id="startIcon" class="btn-icon" aria-hidden="true">▶</span>
+            <span id="startBtnText">开始按序下载</span>
+          </button>
+          <button id="stopBtn" class="stop-btn" type="button" disabled>
+            <span class="stop-square" aria-hidden="true"></span>
+            <span id="stopBtnText">停止</span>
+          </button>
+        </div>
+
+        <div class="queue-tools">
+          <button id="clearInputBtn" class="link-btn" type="button">清空输入</button>
+          <span class="tools-note">设置会自动保存在本机</span>
+        </div>
+      </section>
+
+      <section class="right-column" aria-label="下载进度与队列">
+        <section id="hero" class="hero" aria-live="polite"></section>
+
+        <section class="panel queue-panel">
+          <div class="tabs" role="tablist" aria-label="队列与日志">
+            <button id="tabQueue" class="tab is-active" type="button" role="tab" aria-selected="true" aria-controls="queueView">
+              <span>下载队列</span>
+              <span id="queueCount" class="tab-count">0</span>
+            </button>
+            <button id="tabLogs" class="tab" type="button" role="tab" aria-selected="false" aria-controls="logsView">
+              <span>运行日志</span>
+              <span id="logCount" class="tab-count">0</span>
+            </button>
+            <div class="tab-actions">
+              <span id="queueSummary" class="queue-summary" hidden></span>
+              <button id="clearDoneBtn" class="ghost-btn" type="button" hidden>清除已完成</button>
+            </div>
+          </div>
+          <div id="queueView" class="tab-panel queue-view" role="tabpanel" aria-labelledby="tabQueue"></div>
+          <div id="logsView" class="tab-panel log-view" role="tabpanel" aria-labelledby="tabLogs" hidden></div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>请遵守所在地区法律法规与网站条款，仅保存你有权下载的内容。</span>
+      <button id="repoLink" class="link-btn" type="button">基于 JMComic-Crawler-Python</button>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="parser.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
